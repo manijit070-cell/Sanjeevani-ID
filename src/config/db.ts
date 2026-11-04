@@ -6,6 +6,7 @@ import { PatientModel } from '../models/patient.model';
 import { SEED_PATIENTS } from '../data/seedData';
 
 const LOCAL_DB_PATH = path.join(__dirname, '..', '..', 'data', 'db.json');
+const TMP_DB_PATH = path.join(process.env.TMPDIR || process.env.TEMP || '/tmp', 'sanjeevani_db.json');
 
 class DatabaseManager {
   private isConnectedToMongo: boolean = false;
@@ -17,19 +18,22 @@ class DatabaseManager {
 
   private initLocalStore(): void {
     try {
-      const dataDir = path.dirname(LOCAL_DB_PATH);
-      if (!fs.existsSync(dataDir)) {
-        fs.mkdirSync(dataDir, { recursive: true });
-      }
-
       if (fs.existsSync(LOCAL_DB_PATH)) {
         const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
         const parsed = JSON.parse(raw);
         this.localPatients = parsed.patients || [];
-      } else {
-        this.localPatients = JSON.parse(JSON.stringify(SEED_PATIENTS));
-        this.saveLocalStore();
+        return;
       }
+
+      if (fs.existsSync(TMP_DB_PATH)) {
+        const raw = fs.readFileSync(TMP_DB_PATH, 'utf-8');
+        const parsed = JSON.parse(raw);
+        this.localPatients = parsed.patients || [];
+        return;
+      }
+
+      this.localPatients = JSON.parse(JSON.stringify(SEED_PATIENTS));
+      this.saveLocalStore();
     } catch (e) {
       console.warn('⚠️ Fallback store initialized in memory:', e);
       this.localPatients = JSON.parse(JSON.stringify(SEED_PATIENTS));
@@ -37,10 +41,19 @@ class DatabaseManager {
   }
 
   private saveLocalStore(): void {
+    const payload = JSON.stringify({ patients: this.localPatients, auditLogs: [] }, null, 2);
     try {
-      fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify({ patients: this.localPatients, auditLogs: [] }, null, 2));
+      const dataDir = path.dirname(LOCAL_DB_PATH);
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+      fs.writeFileSync(LOCAL_DB_PATH, payload);
     } catch (e) {
-      console.error('Error saving local store:', e);
+      try {
+        fs.writeFileSync(TMP_DB_PATH, payload);
+      } catch (tmpErr) {
+        console.warn('⚠️ Could not persist local DB to disk (running purely in memory):', tmpErr);
+      }
     }
   }
 

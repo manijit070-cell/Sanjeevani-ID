@@ -10,6 +10,7 @@ const path_1 = __importDefault(require("path"));
 const patient_model_1 = require("../models/patient.model");
 const seedData_1 = require("../data/seedData");
 const LOCAL_DB_PATH = path_1.default.join(__dirname, '..', '..', 'data', 'db.json');
+const TMP_DB_PATH = path_1.default.join(process.env.TMPDIR || process.env.TEMP || '/tmp', 'sanjeevani_db.json');
 class DatabaseManager {
     isConnectedToMongo = false;
     localPatients = [];
@@ -18,19 +19,20 @@ class DatabaseManager {
     }
     initLocalStore() {
         try {
-            const dataDir = path_1.default.dirname(LOCAL_DB_PATH);
-            if (!fs_1.default.existsSync(dataDir)) {
-                fs_1.default.mkdirSync(dataDir, { recursive: true });
-            }
             if (fs_1.default.existsSync(LOCAL_DB_PATH)) {
                 const raw = fs_1.default.readFileSync(LOCAL_DB_PATH, 'utf-8');
                 const parsed = JSON.parse(raw);
                 this.localPatients = parsed.patients || [];
+                return;
             }
-            else {
-                this.localPatients = JSON.parse(JSON.stringify(seedData_1.SEED_PATIENTS));
-                this.saveLocalStore();
+            if (fs_1.default.existsSync(TMP_DB_PATH)) {
+                const raw = fs_1.default.readFileSync(TMP_DB_PATH, 'utf-8');
+                const parsed = JSON.parse(raw);
+                this.localPatients = parsed.patients || [];
+                return;
             }
+            this.localPatients = JSON.parse(JSON.stringify(seedData_1.SEED_PATIENTS));
+            this.saveLocalStore();
         }
         catch (e) {
             console.warn('⚠️ Fallback store initialized in memory:', e);
@@ -38,11 +40,21 @@ class DatabaseManager {
         }
     }
     saveLocalStore() {
+        const payload = JSON.stringify({ patients: this.localPatients, auditLogs: [] }, null, 2);
         try {
-            fs_1.default.writeFileSync(LOCAL_DB_PATH, JSON.stringify({ patients: this.localPatients, auditLogs: [] }, null, 2));
+            const dataDir = path_1.default.dirname(LOCAL_DB_PATH);
+            if (!fs_1.default.existsSync(dataDir)) {
+                fs_1.default.mkdirSync(dataDir, { recursive: true });
+            }
+            fs_1.default.writeFileSync(LOCAL_DB_PATH, payload);
         }
         catch (e) {
-            console.error('Error saving local store:', e);
+            try {
+                fs_1.default.writeFileSync(TMP_DB_PATH, payload);
+            }
+            catch (tmpErr) {
+                console.warn('⚠️ Could not persist local DB to disk (running purely in memory):', tmpErr);
+            }
         }
     }
     async connect() {

@@ -70,16 +70,16 @@
       },
       "tier2": {
         "unlocked": true,
-        "unlockedAt": "2026-10-26T08:49:13.100Z",
-        "unlockMethod": "DOCTOR_BIOMETRIC_OVERRIDE",
-        "consentToken": "EMERGENCY-OVERRIDE-1793004553100",
+        "unlockedAt": "2026-11-01T05:13:04.486Z",
+        "unlockMethod": "FAMILY_REMOTE_CONSENT",
+        "consentToken": "SANJ-CONSENT-1793509984486-3685",
         "digitalSignature": {
-          "signerName": "Dr. Aditi Sharma, MD (NMC_DOCTOR_ID: NMC-PB-89210-MD)",
-          "relation": "Attending Emergency Physician / Statutory Responding Medic",
-          "signatureData": "BIOMETRIC_FACE_SCAN_AUTHENTICATED",
-          "timestamp": "2026-10-26T08:49:13.100Z",
-          "verifiedGps": "30.9010° N, 75.8573° E (Apollo ER-1 Ludhiana)",
-          "legalStatement": "Statutory emergency break-glass override under Section 134A Good Samaritan Law. Biometric and credential dossier dispatched to Ludhiana Central Police Station & Traffic CCTNS Unit, Punjab Police (Docket #CCTNS-PB-2026-ER-7230) and family contacts."
+          "signerName": "Sunil Verma (Father)",
+          "relation": "Father",
+          "signatureData": "AADHAAR_BIOMETRIC_TOUCH_SIGNATURE",
+          "timestamp": "2026-11-01T05:13:04.486Z",
+          "verifiedGps": "30.9010° N, 75.8573° E (Apollo ER Ludhiana)",
+          "legalStatement": "Authorized full medical records disclosure, emergency ICU admission, and PM-RAHAT / Cashless Insurance billing dispatch."
         },
         "insuranceClearance": {
           "pmRahatScheme": {

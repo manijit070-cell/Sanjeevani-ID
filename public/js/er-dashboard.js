@@ -337,6 +337,19 @@ function startCountdownTimer() {
       circle.style.strokeDashoffset = offset;
     }
 
+    // Polling fallback: ensures live unlock triggers even on serverless deployments (Vercel)
+    if (countdownSeconds % 2 === 0 && currentPatientId) {
+      fetch(`/api/patients/${currentPatientId}?tier=2`)
+        .then(res => res.ok ? res.json() : null)
+        .then(p => {
+          if (p && p.tier2 && p.tier2.unlocked) {
+            clearInterval(countdownInterval);
+            unlockTier2UI(p);
+          }
+        })
+        .catch(() => {});
+    }
+
     if (countdownSeconds <= 0) {
       clearInterval(countdownInterval);
       showToast('⏱️ 60s Golden Hour Elapsed! Please complete mandatory Doctor Identity & Face Scan to break glass.', 'amber', 7000);
